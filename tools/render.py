@@ -84,7 +84,7 @@ def render(md: str) -> tuple[str, list[tuple[int, str, str]]]:
         # The fence may be indented, because a code block inside a list item is
         # indented to match it.  Its own indentation is stripped from the body,
         # so the code is shown as written rather than shifted right.
-        fence = re.match(r"^(\s*)```", line)
+        fence = re.match(r"^(\s*)```(\w*)", line)
         if fence:
             pad = len(fence.group(1))
             i += 1
@@ -95,6 +95,11 @@ def render(md: str) -> tuple[str, list[tuple[int, str, str]]]:
                 i += 1
             i += 1
             code = html.escape("\n".join(body), quote=False)
+            # A ```math block is LaTeX, typeset in the browser by KaTeX (see
+            # MATH_HEAD).  Until then, or without JavaScript, the source shows.
+            if fence.group(2) == "math":
+                out.append(f'<div class="math">{code}</div>')
+                continue
             out.append(f'<div class="code"><pre><code>{code}</code></pre></div>')
             continue
 
@@ -348,6 +353,14 @@ p code, li code, td code, th code, blockquote code, h2 code, h3 code, h4 code {
 .code code { background: none; border: 0; padding: 0; white-space: pre;
              font-size: .83rem; line-height: 1.58; }
 
+/* ---- displayed mathematics (```math, typeset by KaTeX) ---- */
+.math { margin: .3rem 0 1.5rem; overflow-x: auto; overflow-y: hidden;
+        padding: .2rem 0; }
+.math:not(.typeset) { font-family: var(--mono); font-size: .83rem;
+        white-space: pre; color: var(--muted); }
+.math .katex-display { margin: 0; }
+.math .katex { font-size: 1.12em; }
+
 /* ---- tables ---- */
 .scroller { overflow-x: auto; margin: 0 0 1.4rem; }
 table { border-collapse: collapse; width: 100%; font-size: .9rem;
@@ -377,6 +390,26 @@ const spy = new IntersectionObserver(entries => {
 document.querySelectorAll('h2[id], h3[id]').forEach(h => spy.observe(h));
 """
 
+#: KaTeX, only on pages that have a ```math block.  `\\ket` and `\\bra` are
+#: Dirac notation, which KaTeX does not define.
+KATEX = "https://cdn.jsdelivr.net/npm/katex@0.16.11/dist"
+MATH_HEAD = f"""
+<link rel="stylesheet" href="{KATEX}/katex.min.css" crossorigin="anonymous">
+<script defer src="{KATEX}/katex.min.js" crossorigin="anonymous"
+  onload="typesetMath()"></script>
+<script>
+function typesetMath() {{
+  var macros = {{"\\\\ket": "\\\\left|#1\\\\right\\\\rangle",
+                "\\\\bra": "\\\\left\\\\langle#1\\\\right|"}};
+  document.querySelectorAll(".math").forEach(function (el) {{
+    try {{
+      katex.render(el.textContent, el, {{displayMode: true, macros: macros}});
+      el.classList.add("typeset");
+    }} catch (e) {{ console.error(e); }}
+  }});
+}}
+</script>"""
+
 PAGE = """<!doctype html>
 <html lang="en">
 <head>
@@ -387,7 +420,7 @@ PAGE = """<!doctype html>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<style>{css}</style>
+<style>{css}</style>{math_head}
 </head>
 <body>
 <div class="shell">
@@ -472,6 +505,7 @@ def page(title: str, heading: str, blurb: str, body: str, toc, current: str) -> 
         # into the attribute and was escaped to a visible `&amp;Pi;`.
         blurb_plain=html.escape(html.unescape(blurb), quote=True),
         toc=items, switch=switch, css=CSS, script=SCRIPT,
+        math_head=MATH_HEAD if 'class="math"' in body else "",
     )
 
 

@@ -174,8 +174,8 @@ class TestQManualNumbers(unittest.TestCase):
     def test_the_interference_table_is_arithmetic_that_works(self):
         """Each `+a x +b = +c` line multiplies out, and the sums are the sums."""
         rows = re.findall(
-            r"from \|(\d)> -> \|(\d)> :\s+([+-][\d.]+) x ([+-][\d.]+)\s+=\s+([+-][\d.]+)"
-            r"(?:\s+sum:\s*([+-]?[\d.]+))?",
+            r"from \} \\ket\{(\d)\} \\to \\ket\{(\d)\}: & \{([+-][\d.]+)\} \\times \{([+-][\d.]+)\}"
+            r" & = & \{([+-][\d.]+)\} &(?: \\qquad \\text\{sum: \} \{([+-]?[\d.]+)\})?",
             self.text,
         )
         self.assertEqual(len(rows), 4, "the interference table changed shape")
@@ -254,7 +254,9 @@ class TestQManualNumbers(unittest.TestCase):
 
     def test_section_2_3s_worked_multiplication(self):
         """2.3 multiplies [[0.6, 0.8], [0.8, -0.6]] by [0.6, 0.8] and gets |0>."""
-        self.assertIn("[ 0.6 × 0.6  +  0.8 × 0.8 ]     [ 0.36 + 0.64 ]     [ 1 ]", self.text)
+        self.assertIn(r"0.6 \times 0.6 + 0.8 \times 0.8 \\ 0.8 \times 0.6 - 0.6 \times 0.8", self.text)
+        self.assertIn(r"\begin{bmatrix} 0.36 + 0.64 \\ 0.48 - 0.48 \end{bmatrix}"
+                      "\n=\n" r"\begin{bmatrix} 1 \\ 0 \end{bmatrix}", self.text)
         m, s = [[0.6, 0.8], [0.8, -0.6]], [0.6, 0.8]
         out = [sum(m[r][k] * s[k] for k in range(2)) for r in range(2)]
         self.assertAlmostEqual(out[0], 1.0)
@@ -266,7 +268,8 @@ class TestQManualNumbers(unittest.TestCase):
     def test_section_6_1s_matrix_of_v(self):
         """6.1 prints V = 1/2 [[-1+i, -1-i], [-1-i, -1+i]]; check it, and V V = X."""
         from rel42.core import Prim
-        self.assertIn("V  =  1/2 × [ -1+i   -1-i ]", self.text)
+        self.assertIn(r"V = \frac{1}{2} \begin{bmatrix} -1+i & -1-i \\ -1-i & -1+i \end{bmatrix}",
+                      self.text)
         want = [[(-1 + 1j) / 2, (-1 - 1j) / 2], [(-1 - 1j) / 2, (-1 + 1j) / 2]]
         cols = []
         for inp in ("0", "1"):
@@ -282,7 +285,7 @@ class TestQManualNumbers(unittest.TestCase):
 
     def test_the_bell_determinant(self):
         """The manual computes 0.7071 x 0.7071 - 0 x 0 = 0.5; check both."""
-        self.assertIn("0.7071 x 0.7071 - 0 x 0  =  0.5", self.text)
+        self.assertIn(r"= 0.7071 \times 0.7071 - 0 \times 0 = 0.5", self.text)
         out = column(Ref("bell"), ket("00"), self.gates)
         amp = {bits_of(v): z for v, z in out.items()}
         det = amp.get("00", 0) * amp.get("11", 0) - amp.get("01", 0) * amp.get("10", 0)
@@ -296,7 +299,8 @@ class TestQManualNumbers(unittest.TestCase):
     def test_the_fibonacci_table(self):
         """Every row of the step table, re-run."""
         rows = re.findall(
-            r"^step\s+(\d+): register = \((\d+), (\d+)\)\s+F_(\d+)\s*= (\d+)",
+            r"^\\text\{step \} (\d+)\\!: & \\text\{register\} = \((\d+), (\d+)\) & \\qquad"
+            r" F_\{(\d+)\} = (\d+)",
             self.text, re.M,
         )
         self.assertEqual(len(rows), 4, "the Fibonacci table changed shape")

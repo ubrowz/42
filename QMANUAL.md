@@ -75,8 +75,8 @@ decision anyone made.
 
 So the familiar irreversible operations are simply unavailable:
 
-```
-c = a AND b
+```math
+c = a \mathbin{\text{AND}} b
 ```
 
 destroys information, since knowing `c = 0` tells you almost nothing about `a`
@@ -84,8 +84,8 @@ and `b`, so there is no two-input AND gate. What exists instead is the **Toffoli
 gate, which keeps its two inputs and writes the answer into a third wire, by
 exclusive-or (`XOR`, addition mod 2):
 
-```
-(a, b, c)  |->  (a, b, c XOR (a AND b))
+```math
+(a,\ b,\ c) \;\longmapsto\; \bigl(a,\ b,\ c \mathbin{\text{XOR}} (a \mathbin{\text{AND}} b)\bigr)
 ```
 
 Set `c = 0` and the third component becomes `a AND b`, with `a` and `b` still
@@ -145,8 +145,8 @@ Physicists write this with *kets*. `|x>` means "the basis state labelled `x`",
 so `|0>` and `|1>` are a qubit's two basis states, the quantum counterparts of
 the bit values 0 and 1. A qubit's state in general is written:
 
-```
-|psi>  =  c0 |0>  +  c1 |1>          c0, c1 in C
+```math
+\ket{\psi} = c_0 \ket{0} + c_1 \ket{1} \qquad c_0, c_1 \in \mathbb{C}
 ```
 
 Read it as: *the state called psi consists of the basis state 0 with weight
@@ -193,9 +193,16 @@ to a state is ordinary matrix–vector multiplication. For one qubit, name the
 gate's four entries by row and column, `u00` to `u11`, and take the state
 `[c0, c1]` of §2.1:
 
-```
-  [ u00  u01 ]     [ c0 ]     [ u00 × c0  +  u01 × c1 ]     new amplitude of |0>
-  [ u10  u11 ]  x  [ c1 ]  =  [ u10 × c0  +  u11 × c1 ]     new amplitude of |1>
+```math
+\begin{bmatrix} u_{00} & u_{01} \\ u_{10} & u_{11} \end{bmatrix}
+\begin{bmatrix} c_0 \\ c_1 \end{bmatrix}
+=
+\begin{bmatrix} u_{00}\, c_0 + u_{01}\, c_1 \\ u_{10}\, c_0 + u_{11}\, c_1 \end{bmatrix}
+\quad
+\begin{array}{l}
+\leftarrow \text{new amplitude of } \ket{0} \\
+\leftarrow \text{new amplitude of } \ket{1}
+\end{array}
 ```
 
 Each new amplitude is one row of the matrix, multiplied entry by entry with the
@@ -207,9 +214,15 @@ gate is fully described by what it does to each basis state.
 An example with numbers, using a matrix chosen because its arithmetic comes out
 round, applied to the state `0.6|0> + 0.8|1>`:
 
-```
-  [ 0.6   0.8 ]     [ 0.6 ]     [ 0.6 × 0.6  +  0.8 × 0.8 ]     [ 0.36 + 0.64 ]     [ 1 ]
-  [ 0.8  -0.6 ]  x  [ 0.8 ]  =  [ 0.8 × 0.6  -  0.6 × 0.8 ]  =  [ 0.48 - 0.48 ]  =  [ 0 ]
+```math
+\begin{bmatrix*}[r] 0.6 & 0.8 \\ 0.8 & -0.6 \end{bmatrix*}
+\begin{bmatrix} 0.6 \\ 0.8 \end{bmatrix}
+=
+\begin{bmatrix} 0.6 \times 0.6 + 0.8 \times 0.8 \\ 0.8 \times 0.6 - 0.6 \times 0.8 \end{bmatrix}
+=
+\begin{bmatrix} 0.36 + 0.64 \\ 0.48 - 0.48 \end{bmatrix}
+=
+\begin{bmatrix} 1 \\ 0 \end{bmatrix}
 ```
 
 The result is `|0>` exactly: in the second row the two products cancel, a first
@@ -232,8 +245,8 @@ file `q42/gates.42`; §7.4 lists the commands.)
 
 Not every matrix is allowed. A gate must satisfy
 
-```
-U† U  =  U U†  =  I
+```math
+U^\dagger U = U U^\dagger = I
 ```
 
 where `I` is the identity matrix, 1 on the diagonal and 0 elsewhere, and `U†`
@@ -283,9 +296,13 @@ A state with more than one nonzero amplitude is in **superposition**. The gate
 that makes one is the **Hadamard** gate, written `H` and in Q42 called `h`. Its
 matrix is
 
-```
-H  =  1/√2 × [ 1   1 ]          H|0>  =  ( |0> + |1> ) / √2
-             [ 1  -1 ]          H|1>  =  ( |0> - |1> ) / √2
+```math
+H = \frac{1}{\sqrt{2}} \begin{bmatrix*}[r] 1 & 1 \\ 1 & -1 \end{bmatrix*}
+\qquad\qquad
+\begin{aligned}
+H \ket{0} &= \tfrac{1}{\sqrt{2}} \bigl( \ket{0} + \ket{1} \bigr) \\
+H \ket{1} &= \tfrac{1}{\sqrt{2}} \bigl( \ket{0} - \ket{1} \bigr)
+\end{aligned}
 ```
 
 so it sends `|0>` to an equal superposition of both basis states, and `|1>` to
@@ -318,11 +335,13 @@ hh |0>
 The randomness is *gone*. Follow the arithmetic. `H|0>` is `0.7071|0> +
 0.7071|1>`; now apply `H` to each part and collect the results:
 
-```
-    from |0> -> |0> :  +0.7071 x +0.7071  =  +0.5
-    from |1> -> |0> :  +0.7071 x +0.7071  =  +0.5      sum: +1.0
-    from |0> -> |1> :  +0.7071 x +0.7071  =  +0.5
-    from |1> -> |1> :  +0.7071 x -0.7071  =  -0.5      sum:  0.0
+```math
+\begin{array}{lrcrl}
+\text{from } \ket{0} \to \ket{0}: & {+0.7071} \times {+0.7071} & = & {+0.5} & \\
+\text{from } \ket{1} \to \ket{0}: & {+0.7071} \times {+0.7071} & = & {+0.5} & \qquad \text{sum: } {+1.0} \\[6pt]
+\text{from } \ket{0} \to \ket{1}: & {+0.7071} \times {+0.7071} & = & {+0.5} & \\
+\text{from } \ket{1} \to \ket{1}: & {+0.7071} \times {-0.7071} & = & {-0.5} & \qquad \text{sum: } {0.0}
+\end{array}
 ```
 
 Each line follows one route: the amplitude the first `H` gave a basis state,
@@ -371,13 +390,15 @@ column `(1, 0, 0, 0)`.
 The Hadamard on the first qubit sends `|0x>` to `r|0x> + r|1x>` and `|1x>` to
 `r|0x> − r|1x>`, whatever `x` is. Multiplying:
 
-```
-   H on the first qubit         |00>         after step 1
-
-  [ r   0   r   0 ]            [ 1 ]          [ r ]    |00>
-  [ 0   r   0   r ]     x      [ 0 ]    =     [ 0 ]    |01>
-  [ r   0  -r   0 ]            [ 0 ]          [ r ]    |10>
-  [ 0   r   0  -r ]            [ 0 ]          [ 0 ]    |11>
+```math
+\overset{H \text{ on the first qubit}}{
+\begin{bmatrix*}[r] r & 0 & r & 0 \\ 0 & r & 0 & r \\ r & 0 & -r & 0 \\ 0 & r & 0 & -r \end{bmatrix*}}
+\;
+\overset{\ket{00}}{\begin{bmatrix} 1 \\ 0 \\ 0 \\ 0 \end{bmatrix}}
+=
+\overset{\text{after step 1}}{\begin{bmatrix} r \\ 0 \\ r \\ 0 \end{bmatrix}}
+\;
+\begin{array}{l} \ket{00} \\ \ket{01} \\ \ket{10} \\ \ket{11} \end{array}
 ```
 
 So after step 1 the state is `r|00> + r|10>`: the first qubit is in
@@ -387,13 +408,15 @@ superposition and the second is still plainly `0`. That much is a product, as
 The controlled-NOT exchanges `|10>` and `|11>` and leaves `|00>` and `|01>` where
 they are. As a matrix that is a permutation:
 
-```
-      CNOT                   after step 1      after step 2
-
-  [ 1   0   0   0 ]            [ r ]            [ r ]    |00>
-  [ 0   1   0   0 ]     x      [ 0 ]    =       [ 0 ]    |01>
-  [ 0   0   0   1 ]            [ r ]            [ 0 ]    |10>
-  [ 0   0   1   0 ]            [ 0 ]            [ r ]    |11>
+```math
+\overset{\text{CNOT}}{
+\begin{bmatrix} 1 & 0 & 0 & 0 \\ 0 & 1 & 0 & 0 \\ 0 & 0 & 0 & 1 \\ 0 & 0 & 1 & 0 \end{bmatrix}}
+\;
+\overset{\text{after step 1}}{\begin{bmatrix} r \\ 0 \\ r \\ 0 \end{bmatrix}}
+=
+\overset{\text{after step 2}}{\begin{bmatrix} r \\ 0 \\ 0 \\ r \end{bmatrix}}
+\;
+\begin{array}{l} \ket{00} \\ \ket{01} \\ \ket{10} \\ \ket{11} \end{array}
 ```
 
 The amplitude that was on `|10>` has moved to `|11>`, and the result is
@@ -404,8 +427,8 @@ The amplitude that was on `|10>` has moved to `|11>`, and the result is
 product of one from each, because the first qubit has to be in its part and the
 second in its:
 
-```
-c00 = a0 b0      c01 = a0 b1      c10 = a1 b0      c11 = a1 b1
+```math
+c_{00} = a_0 b_0 \qquad c_{01} = a_0 b_1 \qquad c_{10} = a_1 b_0 \qquad c_{11} = a_1 b_1
 ```
 
 The Bell state needs `c01 = a0 b1 = 0`, so `a0 = 0` or `b1 = 0`. But `a0 = 0` would
@@ -415,16 +438,16 @@ choice of the four numbers works, so the state is not a product.
 The same argument gives a test that works on any two-qubit state. For a product,
 `c00 c11 = a0 b0 a1 b1 = c01 c10`, so
 
-```
-c00 c11  -  c01 c10  =  0
+```math
+c_{00}\, c_{11} - c_{01}\, c_{10} = 0
 ```
 
 always, and conversely when this is zero the state does factor. (It is the
 determinant of the amplitudes arranged as a 2×2 grid, rows for the first qubit
 and columns for the second.) For the Bell state:
 
-```
-c00 c11 - c01 c10  =  0.7071 x 0.7071 - 0 x 0  =  0.5
+```math
+c_{00}\, c_{11} - c_{01}\, c_{10} = 0.7071 \times 0.7071 - 0 \times 0 = 0.5
 ```
 
 which is not zero, so it does not factor.
@@ -493,11 +516,12 @@ mark where the program can get from one to the other.
 Here is `not`, which is the primitive `swapsum`: it moves a value from one label
 to the other (the 42 manual's §14 lists the primitives used in this section):
 
-```
-        to  L ()  R ()
-  from
-  L ()        .     *
-  R ()        *     .
+```math
+\begin{array}{c|cc}
+{\scriptstyle \text{from} \,\backslash\, \text{to}} & \texttt{L ()} & \texttt{R ()} \\ \hline
+\texttt{L ()} & \cdot & \ast \\
+\texttt{R ()} & \ast & \cdot
+\end{array}
 ```
 
 Read a **row** as "what this input can produce". `L ()` produces only `R ()`,
@@ -508,20 +532,22 @@ run backwards, removes an `L` label and rejects anything else, so its row for
 `R ()` is empty. That is 42's `{}`,
 drawn:
 
-```
-        to    ()
-  from
-  L ()        *
-  R ()        .
+```math
+\begin{array}{c|c}
+{\scriptstyle \text{from} \,\backslash\, \text{to}} & \texttt{()} \\ \hline
+\texttt{L ()} & \ast \\
+\texttt{R ()} & \cdot
+\end{array}
 ```
 
 And `join!` has two marks in one row. `join` removes a label and forgets which
 one it was; run backwards, it cannot know which to put back, so it offers both. That is a set of two answers, drawn:
 
-```
-        to  L ()  R ()
-  from
-    ()        *     *
+```math
+\begin{array}{c|cc}
+{\scriptstyle \text{from} \,\backslash\, \text{to}} & \texttt{L ()} & \texttt{R ()} \\ \hline
+\texttt{()} & \ast & \ast
+\end{array}
 ```
 
 Nothing new has been said yet. This is the same "a program returns a set" from
@@ -536,11 +562,17 @@ of along a row.
 So `!` **is the grid, flipped about its diagonal.** Compare `join!` above with
 `join`:
 
-```
-                                        to    ()
-        to  L ()  R ()           from
-  from                    !  =   L ()        *
-    ()        *     *            R ()        *
+```math
+\left(\begin{array}{c|cc}
+{\scriptstyle \text{from} \,\backslash\, \text{to}} & \texttt{L ()} & \texttt{R ()} \\ \hline
+\texttt{()} & \ast & \ast
+\end{array}\right)^{\texttt{!}}
+=
+\begin{array}{c|c}
+{\scriptstyle \text{from} \,\backslash\, \text{to}} & \texttt{()} \\ \hline
+\texttt{L ()} & \ast \\
+\texttt{R ()} & \ast
+\end{array}
 ```
 
 Same marks, rows and columns exchanged. This is why 42 never needed a second
@@ -592,10 +624,12 @@ and `×`, since that is what they were standing in for. So compose `h` with itse
 and fill in the `|1>` cell of the first row: walk along `h`'s row for `|0>` and
 down `h`'s column for `|1>`, multiplying and adding.
 
-```
-    via |0> :  +0.7071 x +0.7071  =  +0.5000
-    via |1> :  +0.7071 x -0.7071  =  -0.5000
-    total   :                        0.0000
+```math
+\begin{array}{lrcr}
+\text{via } \ket{0}: & {+0.7071} \times {+0.7071} & = & {+0.5000} \\
+\text{via } \ket{1}: & {+0.7071} \times {-0.7071} & = & {-0.5000} \\ \hline
+\text{total}: & & & 0.0000
+\end{array}
 ```
 
 The two routes **cancel**: this is §2.5's interference, now seen as arithmetic on
@@ -643,10 +677,12 @@ and so are matrices with multiplication and the identity matrix. Both settings
 here are **dagger categories**, categories with an extra operation `†` that
 turns each thing around and satisfies
 
-```
-(f ; g)†  =  g† ; f†                 inversion reverses composites
-f††       =  f                       it is an involution
-id†       =  id                      it fixes identities
+```math
+\begin{aligned}
+(f \mathbin{;} g)^\dagger &= g^\dagger \mathbin{;} f^\dagger && \text{inversion reverses composites} \\
+f^{\dagger\dagger} &= f && \text{it is an involution} \\
+\mathrm{id}^\dagger &= \mathrm{id} && \text{it fixes identities}
+\end{aligned}
 ```
 
 Relations satisfy these with `†` = converse. Complex matrices satisfy them with
@@ -657,9 +693,11 @@ consults has to change.
 
 The two laws, side by side:
 
-```
-42 :   x in P(y)      <=>   y in inv(P)(x)
-Q42:   <x| P |y>       =    conj( <y| P! |x> )
+```math
+\begin{array}{ll}
+\textbf{42:} \quad & x \in P(y) \iff y \in \mathrm{inv}(P)(x) \\[4pt]
+\textbf{Q42:} \quad & \bra{x} P \ket{y} = \operatorname{conj}\bigl( \bra{y} P! \ket{x} \bigr)
+\end{array}
 ```
 
 `inv(P)` is 42's `P!`. `<x| P |y>` is the matrix entry of `P` in row `x`,
@@ -839,9 +877,8 @@ gate (§6.2) it multiplies part of a state by that phase.
 the gate `x` of §2.3. So it is "half a NOT", which has no classical meaning at
 all; no operation on bits, done twice, flips a bit. Its matrix is
 
-```
-V  =  1/2 × [ -1+i   -1-i ]
-            [ -1-i   -1+i ]
+```math
+V = \frac{1}{2} \begin{bmatrix} -1+i & -1-i \\ -1-i & -1+i \end{bmatrix}
 ```
 
 and multiplying it by itself does give `[[0, 1], [1, 0]]`. (You never write
@@ -853,10 +890,12 @@ eight times, `S` is the gate `id + (omega ; omega)` that §6.2 explains (it
 multiplies `|1>` by `i`), and `omega^2 . t` means the gate `t` with its whole
 matrix multiplied by the number `omega²`:
 
-```
-(E1)  omega^8   =  id
-(E2)  v ; v     =  swapsum
-(E3)  v ; S ; v =  omega^2 . (S ; v ; S)
+```math
+\begin{alignedat}{2}
+& \text{(E1)} \qquad & \mathtt{omega}^8 &= \mathtt{id} \\
+& \text{(E2)} \qquad & \mathtt{v} \mathbin{;} \mathtt{v} &= \mathtt{swapsum} \\
+& \text{(E3)} \qquad & \mathtt{v} \mathbin{;} S \mathbin{;} \mathtt{v} &= \mathtt{omega}^2 \cdot (S \mathbin{;} \mathtt{v} \mathbin{;} S)
+\end{alignedat}
 ```
 
 (E1) and (E2) only say what the two generators are: an eighth root of 1 and a
@@ -911,10 +950,12 @@ meaning all eight are powers of a single one, `omega`. A *subgroup* is a subset
 that is itself closed under multiplication, and the three gates above generate
 its three nontrivial subgroups:
 
-```
-z  is  id + omega^4   generates  {1, -1}                  order 2
-s  is  id + omega^2   generates  {1, i, -1, -i}           order 4
-t  is  id + omega     generates  all eight powers         order 8
+```math
+\begin{array}{lllll}
+\mathtt{z} & \text{is } \mathtt{id} + \mathtt{omega}^4 & \quad\text{generates } \{1, -1\} & \quad\text{order } 2 \\
+\mathtt{s} & \text{is } \mathtt{id} + \mathtt{omega}^2 & \quad\text{generates } \{1, i, -1, -i\} & \quad\text{order } 4 \\
+\mathtt{t} & \text{is } \mathtt{id} + \mathtt{omega} & \quad\text{generates all eight powers} & \quad\text{order } 8
+\end{array}
 ```
 
 Nobody chose those three. They are the subgroup chain of the group `omega`
@@ -1100,8 +1141,8 @@ which is a printing abbreviation and changes nothing (the 42 manual, §3.7).
 Several qubits together are called a **register**, and in Q42 a register is a
 nested pair, to the right:
 
-```
-|abc>   is   (a, (b, c))
+```math
+\ket{abc} \quad \text{is} \quad (a, (b, c))
 ```
 
 You write states as kets on the command line: `"|0110>"`, or just `"0110"`.
@@ -1486,8 +1527,8 @@ is what "unitary" means, not a gap in the implementation.
 Real quantum hardware has registers of fixed size and does arithmetic **mod
 2ⁿ**. Do the same and the recurrence
 
-```
-(a, b)  |->  (b, a + b  mod 2^n)
+```math
+(a, b) \;\longmapsto\; (b,\ a + b \bmod 2^n)
 ```
 
 becomes a *permutation* of the `2ⁿ × 2ⁿ` basis states: no two registers go to
@@ -1521,11 +1562,13 @@ its clause only rearranges, and rearranging emits nothing.
 
 Iterating gives the Fibonacci numbers mod 4:
 
-```
-step  0: register = (0, 1)     F_0  = 0
-step  3: register = (2, 3)     F_3  = 2
-step  5: register = (1, 0)     F_5  = 5,  mod 4 = 1
-step 10: register = (3, 1)     F_10 = 55, mod 4 = 3
+```math
+\begin{array}{rll}
+\text{step } 0\!: & \text{register} = (0, 1) & \qquad F_{0} = 0 \\
+\text{step } 3\!: & \text{register} = (2, 3) & \qquad F_{3} = 2 \\
+\text{step } 5\!: & \text{register} = (1, 0) & \qquad F_{5} = 5 \equiv 1 \pmod 4 \\
+\text{step } 10\!: & \text{register} = (3, 1) & \qquad F_{10} = 55 \equiv 3 \pmod 4
+\end{array}
 ```
 
 and since it is unitary, running it backwards recovers the seed exactly, rather
@@ -1615,8 +1658,8 @@ $ 42q sample deutsch dnot "|01>" --bits 0
 **Why it works.** Follow the amplitudes from the input `|01>`. The two
 Hadamards give
 
-```
-1/2 ( |0> + |1> ) ( |0> - |1> )  =  0.5|00> - 0.5|01> + 0.5|10> - 0.5|11>
+```math
+\tfrac{1}{2} \bigl( \ket{0} + \ket{1} \bigr) \bigl( \ket{0} - \ket{1} \bigr) = 0.5 \ket{00} - 0.5 \ket{01} + 0.5 \ket{10} - 0.5 \ket{11}
 ```
 
 Now the oracle XORs `f(x)` into the second qubit. XORing 1 into `|0> − |1>` gives
@@ -1624,8 +1667,8 @@ Now the oracle XORs `f(x)` into the second qubit. XORing 1 into `|0> − |1>` gi
 second qubit is unchanged *except for a sign*, `−1` exactly when `f(x) = 1`, and
 that sign ends up on the first qubit's term for that `x`:
 
-```
-1/2 ( s0 |0> + s1 |1> ) ( |0> - |1> )        s0 = (-1)^f(0),  s1 = (-1)^f(1)
+```math
+\tfrac{1}{2} \bigl( s_0 \ket{0} + s_1 \ket{1} \bigr) \bigl( \ket{0} - \ket{1} \bigr) \qquad s_0 = (-1)^{f(0)}, \quad s_1 = (-1)^{f(1)}
 ```
 
 If `f` is constant, `s0 = s1` and the first qubit is `±(|0> + |1>)/√2`; the last
@@ -2080,10 +2123,12 @@ Q42 itself does not care, because it evaluates in any finite dimension; a
 compiler would, and the condition it needs is not "is the dimension a power of
 two" but a recursive width:
 
-```
-width(1)      = 0
-width(a x b)  = width(a) + width(b)
-width(a + b)  = 1 + width(a),  provided width(a) = width(b)
+```math
+\begin{aligned}
+\operatorname{width}(1) &= 0 \\
+\operatorname{width}(a \times b) &= \operatorname{width}(a) + \operatorname{width}(b) \\
+\operatorname{width}(a + b) &= 1 + \operatorname{width}(a), \quad \text{provided } \operatorname{width}(a) = \operatorname{width}(b)
+\end{aligned}
 ```
 
 a sum is a register exactly when both branches are the same width, and then the

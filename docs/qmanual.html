@@ -142,6 +142,14 @@ p code, li code, td code, th code, blockquote code, h2 code, h3 code, h4 code {
 .code code { background: none; border: 0; padding: 0; white-space: pre;
              font-size: .83rem; line-height: 1.58; }
 
+/* ---- displayed mathematics (```math, typeset by KaTeX) ---- */
+.math { margin: .3rem 0 1.5rem; overflow-x: auto; overflow-y: hidden;
+        padding: .2rem 0; }
+.math:not(.typeset) { font-family: var(--mono); font-size: .83rem;
+        white-space: pre; color: var(--muted); }
+.math .katex-display { margin: 0; }
+.math .katex { font-size: 1.12em; }
+
 /* ---- tables ---- */
 .scroller { overflow-x: auto; margin: 0 0 1.4rem; }
 table { border-collapse: collapse; width: 100%; font-size: .9rem;
@@ -156,6 +164,21 @@ tbody tr:last-child td { border-bottom: 0; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px;
                  border-radius: 2px; }
 </style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"
+  onload="typesetMath()"></script>
+<script>
+function typesetMath() {
+  var macros = {"\\ket": "\\left|#1\\right\\rangle",
+                "\\bra": "\\left\\langle#1\\right|"};
+  document.querySelectorAll(".math").forEach(function (el) {
+    try {
+      katex.render(el.textContent, el, {displayMode: true, macros: macros});
+      el.classList.add("typeset");
+    } catch (e) { console.error(e); }
+  });
+}
+</script>
 </head>
 <body>
 <div class="shell">
@@ -182,9 +205,9 @@ tbody tr:last-child td { border-bottom: 0; }
 <p>A quantum computer stores information in <strong>qubits</strong>, the quantum counterpart of bits, which §2.1 introduces. Like a classical computer it works by applying a sequence of elementary operations to them, and these are called <strong>gates</strong>, as in a classical logic circuit; a drawing of the sequence is a <strong>circuit</strong>, in which each qubit is a horizontal line, a <strong>wire</strong>, and each gate a box on the wires it acts on.</p>
 <p>For a quantum computer, reversibility stops being an efficiency argument and becomes a constraint. Physics says that an isolated quantum system changes in a way described by a particular kind of matrix, a <strong>unitary</strong> one (§2.3 defines it), and every unitary matrix has an inverse. So every quantum gate can be undone. There is no such thing as an irreversible quantum gate, in the way that there is no such thing as a triangle with four sides. It is not a design decision anyone made.</p>
 <p>So the familiar irreversible operations are simply unavailable:</p>
-<div class="code"><pre><code>c = a AND b</code></pre></div>
+<div class="math">c = a \mathbin{\text{AND}} b</div>
 <p>destroys information, since knowing <code>c = 0</code> tells you almost nothing about <code>a</code> and <code>b</code>, so there is no two-input AND gate. What exists instead is the <strong>Toffoli</strong> gate, which keeps its two inputs and writes the answer into a third wire, by exclusive-or (<code>XOR</code>, addition mod 2):</p>
-<div class="code"><pre><code>(a, b, c)  |-&gt;  (a, b, c XOR (a AND b))</code></pre></div>
+<div class="math">(a,\ b,\ c) \;\longmapsto\; \bigl(a,\ b,\ c \mathbin{\text{XOR}} (a \mathbin{\text{AND}} b)\bigr)</div>
 <p>Set <code>c = 0</code> and the third component becomes <code>a AND b</code>, with <code>a</code> and <code>b</code> still there. Nothing is lost, so the gate can be undone: in fact it undoes itself, since applying it twice XORs the same value in twice. This is the padding trick of the 42 manual's §9.3 again; the same pressure produces the same answer in both places.</p>
 <h3 id="uncomputation"><a class="anchor" href="#uncomputation" aria-label="Link to this section">#</a>Uncomputation</h3>
 <p>Padding has a cost: the kept-around values pile up. If you compute an intermediate <code>x</code>, use it, and no longer want it, you cannot drop it, since that would be erasing information. You must <strong>uncompute</strong> it by running its producer backwards.</p>
@@ -197,7 +220,7 @@ tbody tr:last-child td { border-bottom: 0; }
 <h3 id="21-a-state-is-a-vector-of-amplitudes"><a class="anchor" href="#21-a-state-is-a-vector-of-amplitudes" aria-label="Link to this section">#</a>2.1 A state is a vector of amplitudes</h3>
 <p>A classical bit is <code>0</code> or <code>1</code>. A <strong>qubit</strong> is a pair of complex numbers, one attached to each of those two possibilities.</p>
 <p>Physicists write this with <em>kets</em>. <code>|x&gt;</code> means "the basis state labelled <code>x</code>", so <code>|0&gt;</code> and <code>|1&gt;</code> are a qubit's two basis states, the quantum counterparts of the bit values 0 and 1. A qubit's state in general is written:</p>
-<div class="code"><pre><code>|psi&gt;  =  c0 |0&gt;  +  c1 |1&gt;          c0, c1 in C</code></pre></div>
+<div class="math">\ket{\psi} = c_0 \ket{0} + c_1 \ket{1} \qquad c_0, c_1 \in \mathbb{C}</div>
 <p>Read it as: <em>the state called psi consists of the basis state 0 with weight <code>c0</code>, plus the basis state 1 with weight <code>c1</code>, where <code>c0</code> and <code>c1</code> are complex numbers</em> (<code>C</code> is the complex numbers). <code>psi</code>, the Greek letter ψ, is only the customary name for "some state", the way <code>x</code> is for "some number"; nothing depends on it. The weights <code>c0</code> and <code>c1</code> are the <strong>amplitudes</strong>, and §2.2 says what they mean. When <code>c1</code> is 0 the state is just <code>|0&gt;</code>, and when <code>c0</code> is 0 it is just <code>|1&gt;</code>. When both are nonzero, the qubit is in both basis states at once, in proportions the amplitudes give: a <em>superposition</em>, which §2.4 takes up.</p>
 <p>As a computer scientist would store it, the state is the array <code>[c0, c1]</code>, a vector of length two. That is all a ket is: <code>|0&gt;</code> is <code>[1, 0]</code>, <code>|1&gt;</code> is <code>[0, 1]</code>, and <code>c0 |0&gt; + c1 |1&gt;</code> is <code>[c0, c1]</code>.</p>
 <p>For <code>n</code> qubits there are <code>2ⁿ</code> basis states, <code>|000…&gt;</code> through <code>|111…&gt;</code>, one for each <code>n</code>-bit string, and a state is a vector of <code>2ⁿ</code> amplitudes, one per string. That exponential is the whole reason simulating quantum computers is expensive, and the whole reason building them might be worth it.</p>
@@ -207,12 +230,25 @@ tbody tr:last-child td { border-bottom: 0; }
 <ul><li>Probabilities must sum to <code>1</code>, so <code>Σ |cᵢ|² = 1</code>: the squared magnitudes of a state's amplitudes add up to one. In other words a state is a vector of length 1, a <strong>unit vector</strong>.</li><li>Amplitudes can be <strong>negative</strong>, or complex. Probabilities cannot. This is the entire difference between a quantum computer and a randomised classical one, and everything interesting comes from it.</li></ul>
 <h3 id="23-a-gate-is-a-unitary-matrix"><a class="anchor" href="#23-a-gate-is-a-unitary-matrix" aria-label="Link to this section">#</a>2.3 A gate is a unitary matrix</h3>
 <p>A gate on <code>n</code> qubits is a <code>2ⁿ × 2ⁿ</code> matrix of complex numbers, and applying it to a state is ordinary matrix–vector multiplication. For one qubit, name the gate's four entries by row and column, <code>u00</code> to <code>u11</code>, and take the state <code>[c0, c1]</code> of §2.1:</p>
-<div class="code"><pre><code>  [ u00  u01 ]     [ c0 ]     [ u00 × c0  +  u01 × c1 ]     new amplitude of |0&gt;
-  [ u10  u11 ]  x  [ c1 ]  =  [ u10 × c0  +  u11 × c1 ]     new amplitude of |1&gt;</code></pre></div>
+<div class="math">\begin{bmatrix} u_{00} &amp; u_{01} \\ u_{10} &amp; u_{11} \end{bmatrix}
+\begin{bmatrix} c_0 \\ c_1 \end{bmatrix}
+=
+\begin{bmatrix} u_{00}\, c_0 + u_{01}\, c_1 \\ u_{10}\, c_0 + u_{11}\, c_1 \end{bmatrix}
+\quad
+\begin{array}{l}
+\leftarrow \text{new amplitude of } \ket{0} \\
+\leftarrow \text{new amplitude of } \ket{1}
+\end{array}</div>
 <p>Each new amplitude is one row of the matrix, multiplied entry by entry with the state and summed. Applied to <code>|0&gt;</code>, which is <code>[1, 0]</code>, the result is <code>[u00, u10]</code>, the matrix's first column; applied to <code>|1&gt;</code> it is the second column. So <strong>column <code>k</code> of the matrix is what the basis state <code>|k&gt;</code> turns into</strong>, and a gate is fully described by what it does to each basis state.</p>
 <p>An example with numbers, using a matrix chosen because its arithmetic comes out round, applied to the state <code>0.6|0&gt; + 0.8|1&gt;</code>:</p>
-<div class="code"><pre><code>  [ 0.6   0.8 ]     [ 0.6 ]     [ 0.6 × 0.6  +  0.8 × 0.8 ]     [ 0.36 + 0.64 ]     [ 1 ]
-  [ 0.8  -0.6 ]  x  [ 0.8 ]  =  [ 0.8 × 0.6  -  0.6 × 0.8 ]  =  [ 0.48 - 0.48 ]  =  [ 0 ]</code></pre></div>
+<div class="math">\begin{bmatrix*}[r] 0.6 &amp; 0.8 \\ 0.8 &amp; -0.6 \end{bmatrix*}
+\begin{bmatrix} 0.6 \\ 0.8 \end{bmatrix}
+=
+\begin{bmatrix} 0.6 \times 0.6 + 0.8 \times 0.8 \\ 0.8 \times 0.6 - 0.6 \times 0.8 \end{bmatrix}
+=
+\begin{bmatrix} 0.36 + 0.64 \\ 0.48 - 0.48 \end{bmatrix}
+=
+\begin{bmatrix} 1 \\ 0 \end{bmatrix}</div>
 <p>The result is <code>|0&gt;</code> exactly: in the second row the two products cancel, a first glimpse of §2.5. Physicists write the result of applying gate <code>U</code> to state <code>|ψ&gt;</code> as <code>U|ψ&gt;</code>.</p>
 <p>The simplest example is <strong>NOT</strong>, written <code>X</code> and in Q42 called <code>x</code>. It swaps the two amplitudes, so <code>|0&gt;</code> becomes <code>|1&gt;</code> and <code>|1&gt;</code> becomes <code>|0&gt;</code>:</p>
 <div class="code"><pre><code>$ 42q matrix gates x
@@ -221,7 +257,7 @@ x : qubit &lt;-&gt; qubit
      |1&gt;  [ 1  0 ]</code></pre></div>
 <p>Read the column for <code>|0&gt;</code> (the first): its 1 is in the row for <code>|1&gt;</code>. (<code>42q matrix gates x</code> prints the matrix of the definition <code>x</code> in the Q42 library file <code>q42/gates.42</code>; §7.4 lists the commands.)</p>
 <p>Not every matrix is allowed. A gate must satisfy</p>
-<div class="code"><pre><code>U† U  =  U U†  =  I</code></pre></div>
+<div class="math">U^\dagger U = U U^\dagger = I</div>
 <p>where <code>I</code> is the identity matrix, 1 on the diagonal and 0 elsewhere, and <code>U†</code> ("U dagger") is the <strong>adjoint</strong> of <code>U</code>: swap rows and columns (transpose) and replace every entry by its conjugate. Such a matrix is called <strong>unitary</strong>.</p>
 <p>Two things follow, and they are why the condition is the one physics imposes:</p>
 <ul><li><strong><code>U† </code> is <code>U</code>'s inverse.</strong> Reversibility, for free, for every gate.</li><li><strong><code>U</code> preserves length.</strong> Since states are unit vectors and probabilities are squared magnitudes, a map that changed length would produce probabilities not summing to <code>1</code>. Unitarity is exactly the condition "still a valid state afterwards".</li></ul>
@@ -235,8 +271,12 @@ x : qubit &lt;-&gt; qubit
 <p><code>gates.42</code> is the library of standard gates that §6 introduces; what each one does does not matter here, only that the check passes. Each <code>[ok ]</code> line names one definition and the size of the space it was checked on: <code>2ⁿ</code> dimensions for a gate on <code>n</code> qubits, so 2 for a gate on one qubit and 8 for one on three. The last line counts them. The two "with no single matrix" are definitions that take another gate as a parameter, such as "the controlled version of a gate <code>m</code>" (§6.4). Until <code>m</code> is given there is no single matrix to check, so they are listed but not counted as failures.</p>
 <h3 id="24-superposition"><a class="anchor" href="#24-superposition" aria-label="Link to this section">#</a>2.4 Superposition</h3>
 <p>A state with more than one nonzero amplitude is in <strong>superposition</strong>. The gate that makes one is the <strong>Hadamard</strong> gate, written <code>H</code> and in Q42 called <code>h</code>. Its matrix is</p>
-<div class="code"><pre><code>H  =  1/√2 × [ 1   1 ]          H|0&gt;  =  ( |0&gt; + |1&gt; ) / √2
-             [ 1  -1 ]          H|1&gt;  =  ( |0&gt; - |1&gt; ) / √2</code></pre></div>
+<div class="math">H = \frac{1}{\sqrt{2}} \begin{bmatrix*}[r] 1 &amp; 1 \\ 1 &amp; -1 \end{bmatrix*}
+\qquad\qquad
+\begin{aligned}
+H \ket{0} &amp;= \tfrac{1}{\sqrt{2}} \bigl( \ket{0} + \ket{1} \bigr) \\
+H \ket{1} &amp;= \tfrac{1}{\sqrt{2}} \bigl( \ket{0} - \ket{1} \bigr)
+\end{aligned}</div>
 <p>so it sends <code>|0&gt;</code> to an equal superposition of both basis states, and <code>|1&gt;</code> to the same with a minus sign on the second. Applied to <code>|0&gt;</code>:</p>
 <div class="code"><pre><code>$ 42q gates h "|0&gt;"
 h |0&gt;
@@ -249,10 +289,12 @@ h |0&gt;
 hh |0&gt;
   = |0&gt;</code></pre></div>
 <p>The randomness is <em>gone</em>. Follow the arithmetic. <code>H|0&gt;</code> is <code>0.7071|0&gt; + 0.7071|1&gt;</code>; now apply <code>H</code> to each part and collect the results:</p>
-<div class="code"><pre><code>    from |0&gt; -&gt; |0&gt; :  +0.7071 x +0.7071  =  +0.5
-    from |1&gt; -&gt; |0&gt; :  +0.7071 x +0.7071  =  +0.5      sum: +1.0
-    from |0&gt; -&gt; |1&gt; :  +0.7071 x +0.7071  =  +0.5
-    from |1&gt; -&gt; |1&gt; :  +0.7071 x -0.7071  =  -0.5      sum:  0.0</code></pre></div>
+<div class="math">\begin{array}{lrcrl}
+\text{from } \ket{0} \to \ket{0}: &amp; {+0.7071} \times {+0.7071} &amp; = &amp; {+0.5} &amp; \\
+\text{from } \ket{1} \to \ket{0}: &amp; {+0.7071} \times {+0.7071} &amp; = &amp; {+0.5} &amp; \qquad \text{sum: } {+1.0} \\[6pt]
+\text{from } \ket{0} \to \ket{1}: &amp; {+0.7071} \times {+0.7071} &amp; = &amp; {+0.5} &amp; \\
+\text{from } \ket{1} \to \ket{1}: &amp; {+0.7071} \times {-0.7071} &amp; = &amp; {-0.5} &amp; \qquad \text{sum: } {0.0}
+\end{array}</div>
 <p>Each line follows one route: the amplitude the first <code>H</code> gave a basis state, times the amplitude the second <code>H</code> sends it on with (the <code>-0.7071</code> is the <code>H|1&gt;</code> minus sign). Two routes lead to <code>|1&gt;</code> and they arrive with <strong>opposite signs</strong>, so they cancel. This is <strong>destructive interference</strong>, and it has no classical counterpart: probabilities are non-negative and adding more routes to an outcome can only make it likelier. Amplitudes are not so constrained.</p>
 <p>Every quantum algorithm that beats its classical rival does it this way, by arranging for the wrong answers' amplitudes to cancel and the right answer's to reinforce. The two famous ones are both this, elaborately: Grover's algorithm, which searches <code>N</code> unsorted items in about <code>√N</code> steps instead of <code>N</code>, and Shor's algorithm, which factors integers in polynomial time, where no classical algorithm is known to.</p>
 <p>This is what 42 cannot express. Over the booleans the two routes to <code>|1&gt;</code> would be <code>1 ∨ 1 = 1</code>, still possible, and there is no <code>−1</code> to cancel with. 42 tells you which outcomes are <em>reachable</em>; it cannot tell you that two ways of reaching one annihilate.</p>
@@ -264,28 +306,32 @@ bell |00&gt;
   = 0.707107|00&gt;  +  0.707107|11&gt;</code></pre></div>
 <p><strong>The arithmetic, step by step.</strong> Write a two-qubit state as a column of its four amplitudes, in the order <code>|00&gt;, |01&gt;, |10&gt;, |11&gt;</code>, and a gate as the 4×4 matrix that acts on it: the column for each input holds the amplitudes that input produces. With <code>r = 1/√2 ≈ 0.7071</code>, the starting state <code>|00&gt;</code> is the column <code>(1, 0, 0, 0)</code>.</p>
 <p>The Hadamard on the first qubit sends <code>|0x&gt;</code> to <code>r|0x&gt; + r|1x&gt;</code> and <code>|1x&gt;</code> to <code>r|0x&gt; − r|1x&gt;</code>, whatever <code>x</code> is. Multiplying:</p>
-<div class="code"><pre><code>   H on the first qubit         |00&gt;         after step 1
-
-  [ r   0   r   0 ]            [ 1 ]          [ r ]    |00&gt;
-  [ 0   r   0   r ]     x      [ 0 ]    =     [ 0 ]    |01&gt;
-  [ r   0  -r   0 ]            [ 0 ]          [ r ]    |10&gt;
-  [ 0   r   0  -r ]            [ 0 ]          [ 0 ]    |11&gt;</code></pre></div>
+<div class="math">\overset{H \text{ on the first qubit}}{
+\begin{bmatrix*}[r] r &amp; 0 &amp; r &amp; 0 \\ 0 &amp; r &amp; 0 &amp; r \\ r &amp; 0 &amp; -r &amp; 0 \\ 0 &amp; r &amp; 0 &amp; -r \end{bmatrix*}}
+\;
+\overset{\ket{00}}{\begin{bmatrix} 1 \\ 0 \\ 0 \\ 0 \end{bmatrix}}
+=
+\overset{\text{after step 1}}{\begin{bmatrix} r \\ 0 \\ r \\ 0 \end{bmatrix}}
+\;
+\begin{array}{l} \ket{00} \\ \ket{01} \\ \ket{10} \\ \ket{11} \end{array}</div>
 <p>So after step 1 the state is <code>r|00&gt; + r|10&gt;</code>: the first qubit is in superposition and the second is still plainly <code>0</code>. That much is a product, as §2.4's <code>h</code> would lead you to expect.</p>
 <p>The controlled-NOT exchanges <code>|10&gt;</code> and <code>|11&gt;</code> and leaves <code>|00&gt;</code> and <code>|01&gt;</code> where they are. As a matrix that is a permutation:</p>
-<div class="code"><pre><code>      CNOT                   after step 1      after step 2
-
-  [ 1   0   0   0 ]            [ r ]            [ r ]    |00&gt;
-  [ 0   1   0   0 ]     x      [ 0 ]    =       [ 0 ]    |01&gt;
-  [ 0   0   0   1 ]            [ r ]            [ 0 ]    |10&gt;
-  [ 0   0   1   0 ]            [ 0 ]            [ r ]    |11&gt;</code></pre></div>
+<div class="math">\overset{\text{CNOT}}{
+\begin{bmatrix} 1 &amp; 0 &amp; 0 &amp; 0 \\ 0 &amp; 1 &amp; 0 &amp; 0 \\ 0 &amp; 0 &amp; 0 &amp; 1 \\ 0 &amp; 0 &amp; 1 &amp; 0 \end{bmatrix}}
+\;
+\overset{\text{after step 1}}{\begin{bmatrix} r \\ 0 \\ r \\ 0 \end{bmatrix}}
+=
+\overset{\text{after step 2}}{\begin{bmatrix} r \\ 0 \\ 0 \\ r \end{bmatrix}}
+\;
+\begin{array}{l} \ket{00} \\ \ket{01} \\ \ket{10} \\ \ket{11} \end{array}</div>
 <p>The amplitude that was on <code>|10&gt;</code> has moved to <code>|11&gt;</code>, and the result is <code>r|00&gt; + r|11&gt;</code>, which is what Q42 printed.</p>
 <p><strong>Why that cannot be two separate qubits.</strong> Suppose it were: the first qubit in <code>a0|0&gt; + a1|1&gt;</code>, the second in <code>b0|0&gt; + b1|1&gt;</code>. Then each two-qubit amplitude is a product of one from each, because the first qubit has to be in its part and the second in its:</p>
-<div class="code"><pre><code>c00 = a0 b0      c01 = a0 b1      c10 = a1 b0      c11 = a1 b1</code></pre></div>
+<div class="math">c_{00} = a_0 b_0 \qquad c_{01} = a_0 b_1 \qquad c_{10} = a_1 b_0 \qquad c_{11} = a_1 b_1</div>
 <p>The Bell state needs <code>c01 = a0 b1 = 0</code>, so <code>a0 = 0</code> or <code>b1 = 0</code>. But <code>a0 = 0</code> would make <code>c00 = 0</code>, and <code>b1 = 0</code> would make <code>c11 = 0</code>, and both of those are <code>r</code>. No choice of the four numbers works, so the state is not a product.</p>
 <p>The same argument gives a test that works on any two-qubit state. For a product, <code>c00 c11 = a0 b0 a1 b1 = c01 c10</code>, so</p>
-<div class="code"><pre><code>c00 c11  -  c01 c10  =  0</code></pre></div>
+<div class="math">c_{00}\, c_{11} - c_{01}\, c_{10} = 0</div>
 <p>always, and conversely when this is zero the state does factor. (It is the determinant of the amplitudes arranged as a 2×2 grid, rows for the first qubit and columns for the second.) For the Bell state:</p>
-<div class="code"><pre><code>c00 c11 - c01 c10  =  0.7071 x 0.7071 - 0 x 0  =  0.5</code></pre></div>
+<div class="math">c_{00}\, c_{11} - c_{01}\, c_{10} = 0.7071 \times 0.7071 - 0 \times 0 = 0.5</div>
 <p>which is not zero, so it does not factor.</p>
 <p><strong>What it means.</strong> Measure the pair and you get <code>00</code> or <code>11</code>, each half the time, and never <code>01</code> or <code>10</code> (§7.6 shows <code>42q sample</code> doing this). Each qubit on its own is a fair coin; together they always agree. So far that is no stranger than two sealed envelopes holding copies of one randomly chosen card. The strangeness appears when, before measuring, each side applies its own one-qubit gate that mixes <code>|0&gt;</code> and <code>|1&gt;</code> by some angle (a <em>rotation</em> of the qubit, of which the Hadamard is one). How often the two answers then agree depends on the angle between the two rotations, and for some pairs of angles the agreement is stronger than any envelopes, prepared in any way, could produce. That is Bell's theorem, which the state is named after. It does not let either side send a message to the other, but it is a resource quantum algorithms use, and §8.5's teleportation is built on exactly this state.</p>
 <p>Entanglement is why Q42 needs one piece of machinery 42 did not (§7.5): a state of a compound system is not in general a pair of states.</p>
@@ -300,28 +346,37 @@ bell |00&gt;
 <h3 id="31-a-program-is-a-grid"><a class="anchor" href="#31-a-program-is-a-grid" aria-label="Link to this section">#</a>3.1 A program is a grid</h3>
 <p>Take a shape with finitely many values, say the two-value shape <code>1 + 1</code>, whose values are <code>L ()</code> and <code>R ()</code> (the 42 manual, §3.1). A program from that shape to itself either can or cannot turn each input into each output, so you can write the whole program down as a grid: one row per input, one column per output, and a mark where the program can get from one to the other.</p>
 <p>Here is <code>not</code>, which is the primitive <code>swapsum</code>: it moves a value from one label to the other (the 42 manual's §14 lists the primitives used in this section):</p>
-<div class="code"><pre><code>        to  L ()  R ()
-  from
-  L ()        .     *
-  R ()        *     .</code></pre></div>
+<div class="math">\begin{array}{c|cc}
+{\scriptstyle \text{from} \,\backslash\, \text{to}} &amp; \texttt{L ()} &amp; \texttt{R ()} \\ \hline
+\texttt{L ()} &amp; \cdot &amp; \ast \\
+\texttt{R ()} &amp; \ast &amp; \cdot
+\end{array}</div>
 <p>Read a <strong>row</strong> as "what this input can produce". <code>L ()</code> produces only <code>R ()</code>, which is what negation does.</p>
 <p>A program need not have exactly one mark per row. <code>inl!</code>, the primitive <code>inl</code> run backwards, removes an <code>L</code> label and rejects anything else, so its row for <code>R ()</code> is empty. That is 42's <code>{}</code>, drawn:</p>
-<div class="code"><pre><code>        to    ()
-  from
-  L ()        *
-  R ()        .</code></pre></div>
+<div class="math">\begin{array}{c|c}
+{\scriptstyle \text{from} \,\backslash\, \text{to}} &amp; \texttt{()} \\ \hline
+\texttt{L ()} &amp; \ast \\
+\texttt{R ()} &amp; \cdot
+\end{array}</div>
 <p>And <code>join!</code> has two marks in one row. <code>join</code> removes a label and forgets which one it was; run backwards, it cannot know which to put back, so it offers both. That is a set of two answers, drawn:</p>
-<div class="code"><pre><code>        to  L ()  R ()
-  from
-    ()        *     *</code></pre></div>
+<div class="math">\begin{array}{c|cc}
+{\scriptstyle \text{from} \,\backslash\, \text{to}} &amp; \texttt{L ()} &amp; \texttt{R ()} \\ \hline
+\texttt{()} &amp; \ast &amp; \ast
+\end{array}</div>
 <p>Nothing new has been said yet. This is the same "a program returns a set" from the 42 manual's §6, written as a picture instead of as a list.</p>
 <h3 id="32-running-backwards-is-reading-the-other-way"><a class="anchor" href="#32-running-backwards-is-reading-the-other-way" aria-label="Link to this section">#</a>3.2 Running backwards is reading the other way</h3>
 <p>Now the useful part. To run a program backwards you ask, of an output, which inputs could have produced it, which is reading the grid down a column instead of along a row.</p>
 <p>So <code>!</code> <strong>is the grid, flipped about its diagonal.</strong> Compare <code>join!</code> above with <code>join</code>:</p>
-<div class="code"><pre><code>                                        to    ()
-        to  L ()  R ()           from
-  from                    !  =   L ()        *
-    ()        *     *            R ()        *</code></pre></div>
+<div class="math">\left(\begin{array}{c|cc}
+{\scriptstyle \text{from} \,\backslash\, \text{to}} &amp; \texttt{L ()} &amp; \texttt{R ()} \\ \hline
+\texttt{()} &amp; \ast &amp; \ast
+\end{array}\right)^{\texttt{!}}
+=
+\begin{array}{c|c}
+{\scriptstyle \text{from} \,\backslash\, \text{to}} &amp; \texttt{()} \\ \hline
+\texttt{L ()} &amp; \ast \\
+\texttt{R ()} &amp; \ast
+\end{array}</div>
 <p>Same marks, rows and columns exchanged. This is why 42 never needed a second algorithm for the backward direction, and why <code>f!!</code> is <code>f</code>: flipping twice puts everything back.</p>
 <h3 id="33-composing-is-combining-grids"><a class="anchor" href="#33-composing-is-combining-grids" aria-label="Link to this section">#</a>3.3 Composing is combining grids</h3>
 <p><code>f ; g</code> means "do <code>f</code>, then <code>g</code>". So <code>f ; g</code> can get from <code>x</code> to <code>z</code> exactly when there is some middle value <code>y</code> with <code>f</code> reaching <code>y</code> and <code>g</code> reaching <code>z</code> from it. In grid terms: to fill in cell <code>(x, z)</code>, walk along row <code>x</code> of <code>f</code> and down column <code>z</code> of <code>g</code>, and look for a position where <strong>both</strong> have a mark.</p>
@@ -336,9 +391,11 @@ h : qubit &lt;-&gt; qubit
 <p>Same 2×2 grid as <code>not</code>, but with numbers, and one of them is negative. That is the point.</p>
 <p>One wrinkle before going on. The grids in §3.1 put inputs in rows, which reads naturally as "from, to". <code>42q matrix</code> prints them the other way up: its <strong>rows are outputs and its columns are inputs</strong>. That is the universal convention in physics, because a gate is written as acting on a column of amplitudes, <code>U|ψ&gt;</code>. The two pictures hold the same information, one being the other transposed, and the difference does not show on <code>h</code>, whose grid happens to be symmetric. It does show on <code>x ; s</code>: <code>x</code> is NOT, and <code>s</code> is a gate §6.2 defines that leaves <code>|0&gt;</code> alone and multiplies <code>|1&gt;</code> by <code>i</code>. So <code>x ; s</code> takes <code>|0&gt;</code> to <code>|1&gt;</code> and then to <code>i|1&gt;</code>, and its matrix has its lone <code>i</code> in row <code>|1&gt;</code>, column <code>|0&gt;</code>.</p>
 <p>Composition works exactly as in §3.3, with the OR and AND becoming ordinary <code>+</code> and <code>×</code>, since that is what they were standing in for. So compose <code>h</code> with itself and fill in the <code>|1&gt;</code> cell of the first row: walk along <code>h</code>'s row for <code>|0&gt;</code> and down <code>h</code>'s column for <code>|1&gt;</code>, multiplying and adding.</p>
-<div class="code"><pre><code>    via |0&gt; :  +0.7071 x +0.7071  =  +0.5000
-    via |1&gt; :  +0.7071 x -0.7071  =  -0.5000
-    total   :                        0.0000</code></pre></div>
+<div class="math">\begin{array}{lrcr}
+\text{via } \ket{0}: &amp; {+0.7071} \times {+0.7071} &amp; = &amp; {+0.5000} \\
+\text{via } \ket{1}: &amp; {+0.7071} \times {-0.7071} &amp; = &amp; {-0.5000} \\ \hline
+\text{total}: &amp; &amp; &amp; 0.0000
+\end{array}</div>
 <p>The two routes <strong>cancel</strong>: this is §2.5's interference, now seen as arithmetic on grids. With marks it could not have happened: <code>* or *</code> is <code>*</code>, and more ways of reaching an answer only ever makes it more reachable. With numbers, one route can undo another.</p>
 <h3 id="35-the-whole-difference-in-one-table"><a class="anchor" href="#35-the-whole-difference-in-one-table" aria-label="Link to this section">#</a>3.5 The whole difference, in one table</h3>
 <p>With §§3.1–3.4 in hand, the summary is readable:</p>
@@ -350,13 +407,17 @@ h : qubit &lt;-&gt; qubit
 <p>Q42 differs from 42 in very little, and the reason is structural rather than accidental.</p>
 <h3 id="41-inv-and--are-the-same-operation"><a class="anchor" href="#41-inv-and--are-the-same-operation" aria-label="Link to this section">#</a>4.1 <code>inv</code> and <code>†</code> are the same operation</h3>
 <p>Mathematicians call a collection of things that can be composed, with an identity for composition, a <strong>category</strong>: programs with <code>;</code> and <code>id</code> are one, and so are matrices with multiplication and the identity matrix. Both settings here are <strong>dagger categories</strong>, categories with an extra operation <code>†</code> that turns each thing around and satisfies</p>
-<div class="code"><pre><code>(f ; g)†  =  g† ; f†                 inversion reverses composites
-f††       =  f                       it is an involution
-id†       =  id                      it fixes identities</code></pre></div>
+<div class="math">\begin{aligned}
+(f \mathbin{;} g)^\dagger &amp;= g^\dagger \mathbin{;} f^\dagger &amp;&amp; \text{inversion reverses composites} \\
+f^{\dagger\dagger} &amp;= f &amp;&amp; \text{it is an involution} \\
+\mathrm{id}^\dagger &amp;= \mathrm{id} &amp;&amp; \text{it fixes identities}
+\end{aligned}</div>
 <p>Relations satisfy these with <code>†</code> = converse. Complex matrices satisfy them with <code>†</code> = conjugate transpose. This is the founding observation of <em>categorical quantum mechanics</em> (Abramsky &amp; Coecke, 2004), and it means <code>rel42/core.py</code>'s <code>dagger</code> function is already the right function; only the primitive table it consults has to change.</p>
 <p>The two laws, side by side:</p>
-<div class="code"><pre><code>42 :   x in P(y)      &lt;=&gt;   y in inv(P)(x)
-Q42:   &lt;x| P |y&gt;       =    conj( &lt;y| P! |x&gt; )</code></pre></div>
+<div class="math">\begin{array}{ll}
+\textbf{42:} \quad &amp; x \in P(y) \iff y \in \mathrm{inv}(P)(x) \\[4pt]
+\textbf{Q42:} \quad &amp; \bra{x} P \ket{y} = \operatorname{conj}\bigl( \bra{y} P! \ket{x} \bigr)
+\end{array}</div>
 <p><code>inv(P)</code> is 42's <code>P!</code>. <code>&lt;x| P |y&gt;</code> is the matrix entry of <code>P</code> in row <code>x</code>, column <code>y</code>: the amplitude with which <code>P</code> takes <code>|y&gt;</code> to <code>|x&gt;</code>. So the second line says that the amplitude for <code>P</code> to go from <code>y</code> to <code>x</code> is the conjugate of the amplitude for <code>P!</code> to go back. It is the same law as the first, with membership replaced by amplitude equality. You can check it; <code>42q law</code> runs a gate on a state and compares each such pair of entries:</p>
 <div class="code"><pre><code>$ 42q law gates h "|0&gt;"
 h |0&gt; has 2 component(s)
@@ -405,13 +466,14 @@ has no adjoint that inverts it</code></pre></div>
 v     : 1+1 &lt;-&gt; 1+1        a square root of `swapsum`</code></pre></div>
 <p><code>omega</code> acts on the unit type <code>1</code>, which has a single value <code>()</code> and so a one-dimensional space: its "matrix" is a single number. That number is <code>e^{iπ/4} = (1 + i)/√2</code>, the eighth of a turn from the complex-number primer of §2. It is called an <strong>eighth root of 1</strong> because multiplying it by itself eight times gives 1. On its own <code>omega</code> does nothing visible; combined with another gate (§6.2) it multiplies part of a state by that phase.</p>
 <p><code>v</code> acts on one qubit, and doing it twice is NOT: <code>v ; v = swapsum</code>, which is the gate <code>x</code> of §2.3. So it is "half a NOT", which has no classical meaning at all; no operation on bits, done twice, flips a bit. Its matrix is</p>
-<div class="code"><pre><code>V  =  1/2 × [ -1+i   -1-i ]
-            [ -1-i   -1+i ]</code></pre></div>
+<div class="math">V = \frac{1}{2} \begin{bmatrix} -1+i &amp; -1-i \\ -1-i &amp; -1+i \end{bmatrix}</div>
 <p>and multiplying it by itself does give <code>[[0, 1], [1, 0]]</code>. (You never write these numbers in a Q42 program; you write <code>omega</code> and <code>v</code>, and Q42 knows their values.)</p>
 <p>They satisfy three equations. Here <code>omega^8</code> means <code>omega</code> composed with itself eight times, <code>S</code> is the gate <code>id + (omega ; omega)</code> that §6.2 explains (it multiplies <code>|1&gt;</code> by <code>i</code>), and <code>omega^2 . t</code> means the gate <code>t</code> with its whole matrix multiplied by the number <code>omega²</code>:</p>
-<div class="code"><pre><code>(E1)  omega^8   =  id
-(E2)  v ; v     =  swapsum
-(E3)  v ; S ; v =  omega^2 . (S ; v ; S)</code></pre></div>
+<div class="math">\begin{alignedat}{2}
+&amp; \text{(E1)} \qquad &amp; \mathtt{omega}^8 &amp;= \mathtt{id} \\
+&amp; \text{(E2)} \qquad &amp; \mathtt{v} \mathbin{;} \mathtt{v} &amp;= \mathtt{swapsum} \\
+&amp; \text{(E3)} \qquad &amp; \mathtt{v} \mathbin{;} S \mathbin{;} \mathtt{v} &amp;= \mathtt{omega}^2 \cdot (S \mathbin{;} \mathtt{v} \mathbin{;} S)
+\end{alignedat}</div>
 <p>(E1) and (E2) only say what the two generators are: an eighth root of 1 and a square root of NOT. <strong>(E3) is the one that does the work</strong>: it is the one equation that ties <code>v</code> and <code>omega</code> together. Without it, <code>omega = 1</code> would satisfy everything, and since a phase of 1 changes nothing, the language would collapse to classical reversible computing. With it, the Hadamard gate becomes expressible (§6.3), and that is what makes the language quantum.</p>
 <p>And eighth is not a choice among many. Read (E3) as an equation in <code>omega</code>, with <code>v</code> the matrix above, and it has exactly two solutions: <code>e^{iπ/4}</code> and <code>−e^{iπ/4}</code>. Both are eighth roots of 1 and of no smaller root: the first power of either that equals 1 is the eighth (its <em>order</em> is 8). No solution has order 16, and no solution fails to be a root of 1 at all. (The two other eighth roots of order 8 satisfy (E3) only for the other square root of NOT, <code>V</code>'s conjugate.) So a finer angle than an eighth of a turn cannot be had by relaxing an equation; it needs a further generator, which is the ladder §9.4 ends on.</p>
 <h3 id="62-phases-are-the-sum-functor"><a class="anchor" href="#62-phases-are-the-sum-functor" aria-label="Link to this section">#</a>6.2 Phases are the sum functor</h3>
@@ -426,9 +488,11 @@ s : qubit &lt;-&gt; qubit
      |1&gt;  [  0  1i ]</code></pre></div>
 <p>Nothing was added to the language to express this. <code>+</code> already meant "switch on the label", and a phase gate is a switch that does nothing on one branch.</p>
 <p><strong>The three are one group.</strong> Look at what <code>t</code>, <code>s</code> and <code>z</code> have in common. Each is <code>id +</code> some power of <code>omega</code>, and by (E1) there are only eight such powers. Under multiplication they form a <em>group</em>: multiplying two of them gives another, and each has an inverse among them. It is a <em>cyclic</em> group of order eight, meaning all eight are powers of a single one, <code>omega</code>. A <em>subgroup</em> is a subset that is itself closed under multiplication, and the three gates above generate its three nontrivial subgroups:</p>
-<div class="code"><pre><code>z  is  id + omega^4   generates  {1, -1}                  order 2
-s  is  id + omega^2   generates  {1, i, -1, -i}           order 4
-t  is  id + omega     generates  all eight powers         order 8</code></pre></div>
+<div class="math">\begin{array}{lllll}
+\mathtt{z} &amp; \text{is } \mathtt{id} + \mathtt{omega}^4 &amp; \quad\text{generates } \{1, -1\} &amp; \quad\text{order } 2 \\
+\mathtt{s} &amp; \text{is } \mathtt{id} + \mathtt{omega}^2 &amp; \quad\text{generates } \{1, i, -1, -i\} &amp; \quad\text{order } 4 \\
+\mathtt{t} &amp; \text{is } \mathtt{id} + \mathtt{omega} &amp; \quad\text{generates all eight powers} &amp; \quad\text{order } 8
+\end{array}</div>
 <p>Nobody chose those three. They are the subgroup chain of the group <code>omega</code> generates, written out in the language, and there is no fourth one to write.</p>
 <p><strong>This is what (E3) is for.</strong> §6.1 put its job negatively — without it <code>omega</code> could be <code>id</code> and the language would collapse to classical reversible computing. The useful way to say it is that (E3) fixes <em>which</em> group the phases form, and that single choice carries the physical content of the language.</p>
 <p>Two names from the field make the point sharper. The <strong>Clifford</strong> gates are the ones built from <code>h</code> (§6.3), <code>s</code> and the controlled-NOT of §2.6. Their phases are exactly the order-four subgroup: <code>s</code>, <code>z</code>, and nothing finer. By the <strong>Gottesman–Knill theorem</strong>, any circuit made of Clifford gates can be simulated efficiently on an ordinary computer, entanglement and interference included (§9.3). <strong>Clifford+T</strong> adds <code>t</code>, and with it the order-eight phases, and it can not, as far as anyone knows. <strong>The step from <code>s</code> to <code>t</code> is the step from a theory a laptop can simulate to one it cannot</strong>, and in group terms it is one rung of that chain.</p>
@@ -483,7 +547,7 @@ t : qubit &lt;-&gt; qubit
 <p>which is a printing abbreviation and changes nothing (the 42 manual, §3.7).</p>
 <h3 id="72-registers-and-kets"><a class="anchor" href="#72-registers-and-kets" aria-label="Link to this section">#</a>7.2 Registers and kets</h3>
 <p>Several qubits together are called a <strong>register</strong>, and in Q42 a register is a nested pair, to the right:</p>
-<div class="code"><pre><code>|abc&gt;   is   (a, (b, c))</code></pre></div>
+<div class="math">\ket{abc} \quad \text{is} \quad (a, (b, c))</div>
 <p>You write states as kets on the command line: <code>"|0110&gt;"</code>, or just <code>"0110"</code>. Only <em>basis</em> states can be written down, which is deliberate. You make superpositions by applying a gate.</p>
 <h3 id="73-writing-gates-as-clauses"><a class="anchor" href="#73-writing-gates-as-clauses" aria-label="Link to this section">#</a>7.3 Writing gates as clauses</h3>
 <p>A Q42 definition can be written as clauses, as in the 42 manual's Part I, and it compiles to the point-free core. In Q42 <strong>a name is a wire</strong>: a pattern names the qubits it takes apart, and a call names the qubits a gate acts on. The compiler routes them together and back, and routing costs no gates (§9.4). The first stage of <code>teleport.42</code> (teleportation is §8.5; only this stage matters here):</p>
@@ -610,7 +674,7 @@ infinite-dimensional spaces</code></pre></div>
 <p>So: Q42 has no successor, hence no naturals, hence no unbounded arithmetic. This is what "unitary" means, not a gap in the implementation.</p>
 <h3 id="82-what-works-fix-the-width"><a class="anchor" href="#82-what-works-fix-the-width" aria-label="Link to this section">#</a>8.2 What works: fix the width</h3>
 <p>Real quantum hardware has registers of fixed size and does arithmetic <strong>mod 2ⁿ</strong>. Do the same and the recurrence</p>
-<div class="code"><pre><code>(a, b)  |-&gt;  (b, a + b  mod 2^n)</code></pre></div>
+<div class="math">(a, b) \;\longmapsto\; (b,\ a + b \bmod 2^n)</div>
 <p>becomes a <em>permutation</em> of the <code>2ⁿ × 2ⁿ</code> basis states: no two registers go to the same place, because the step can be undone, <code>a</code> being recovered as <code>(a + b) − b</code> mod <code>2ⁿ</code>. (Algebraically, the step is the matrix <code>[[0,1],[1,1]]</code>, which has determinant <code>−1</code>, a number with an inverse mod <code>2ⁿ</code>.) A permutation of basis states is a matrix of 0s and 1s with one 1 in each row and column, which is unitary, and therefore expressible. <code>q42/fib.42</code> does it on two 2-bit registers, <code>|x0 x1 y0 y1&gt;</code>, writing each step as the circuit it is (§7.3):</p>
 <div class="code"><pre><code>def add4 (x0, (x1, (y0, y1)))  &lt;-&gt;               -- (x, y) -&gt; (x, x+y mod 4)
     let (x0, (y0, y1)) = ccx (x0, (y0, y1)) in     -- Toffoli: x0, y0 -&gt; y1
@@ -623,10 +687,12 @@ def swapregs (x0, (x1, (y0, y1)))  &lt;-&gt;  (y0, (y1, (x0, x1)))
 def fib = swapregs ; add4</code></pre></div>
 <p>In the comments, <code>x0, y0 -&gt; y1</code> means controls <code>x0</code> and <code>y0</code>, target <code>y1</code>. <code>add4</code> is three gates because <code>y += x</code> is "if <code>x₀</code> then <code>y += 1</code>" followed by "if <code>x₁</code> then <code>y += 2</code>". Adding 1 to the two-bit <code>y = (y0, y1)</code>, low bit first, flips <code>y0</code> and, if <code>y0</code> was 1, carries into <code>y1</code>; controlled on <code>x0</code>, that is the Toffoli (carry: flip <code>y1</code> if <code>x0</code> and <code>y0</code>) followed by a CNOT (flip <code>y0</code> if <code>x0</code>). Adding 2 flips <code>y1</code> alone: the second CNOT. The Toffoli comes first because the carry depends on the old <code>y0</code>. <code>swapregs</code> is no gates at all: its clause only rearranges, and rearranging emits nothing.</p>
 <p>Iterating gives the Fibonacci numbers mod 4:</p>
-<div class="code"><pre><code>step  0: register = (0, 1)     F_0  = 0
-step  3: register = (2, 3)     F_3  = 2
-step  5: register = (1, 0)     F_5  = 5,  mod 4 = 1
-step 10: register = (3, 1)     F_10 = 55, mod 4 = 3</code></pre></div>
+<div class="math">\begin{array}{rll}
+\text{step } 0\!: &amp; \text{register} = (0, 1) &amp; \qquad F_{0} = 0 \\
+\text{step } 3\!: &amp; \text{register} = (2, 3) &amp; \qquad F_{3} = 2 \\
+\text{step } 5\!: &amp; \text{register} = (1, 0) &amp; \qquad F_{5} = 5 \equiv 1 \pmod 4 \\
+\text{step } 10\!: &amp; \text{register} = (3, 1) &amp; \qquad F_{10} = 55 \equiv 3 \pmod 4
+\end{array}</div>
 <p>and since it is unitary, running it backwards recovers the seed exactly, rather than "a set containing the seed", which is what 42 would give you. Applying <code>fib</code> six times brings every register back to where it started, and no fewer times does (its <em>order</em> is 6). That matches number theory: the Fibonacci numbers mod <code>m</code> repeat with a fixed period, called the Pisano period of <code>m</code>, and the Pisano period of 4 is 6.</p>
 <h3 id="83-the-quantum-part"><a class="anchor" href="#83-the-quantum-part" aria-label="Link to this section">#</a>8.3 The quantum part</h3>
 <p>Everything above is a permutation, so it is reversible <em>classical</em> computing and 42 could do it too. What Q42 adds is that the seed may be a superposition:</p>
@@ -662,9 +728,9 @@ dnot |01&gt;
     outcome   exact  drawn
     |1_&gt;  100.0%    100  ##############################</code></pre></div>
 <p><strong>Why it works.</strong> Follow the amplitudes from the input <code>|01&gt;</code>. The two Hadamards give</p>
-<div class="code"><pre><code>1/2 ( |0&gt; + |1&gt; ) ( |0&gt; - |1&gt; )  =  0.5|00&gt; - 0.5|01&gt; + 0.5|10&gt; - 0.5|11&gt;</code></pre></div>
+<div class="math">\tfrac{1}{2} \bigl( \ket{0} + \ket{1} \bigr) \bigl( \ket{0} - \ket{1} \bigr) = 0.5 \ket{00} - 0.5 \ket{01} + 0.5 \ket{10} - 0.5 \ket{11}</div>
 <p>Now the oracle XORs <code>f(x)</code> into the second qubit. XORing 1 into <code>|0&gt; − |1&gt;</code> gives <code>|1&gt; − |0&gt;</code>, the same with its sign flipped; XORing 0 leaves it alone. So the second qubit is unchanged <em>except for a sign</em>, <code>−1</code> exactly when <code>f(x) = 1</code>, and that sign ends up on the first qubit's term for that <code>x</code>:</p>
-<div class="code"><pre><code>1/2 ( s0 |0&gt; + s1 |1&gt; ) ( |0&gt; - |1&gt; )        s0 = (-1)^f(0),  s1 = (-1)^f(1)</code></pre></div>
+<div class="math">\tfrac{1}{2} \bigl( s_0 \ket{0} + s_1 \ket{1} \bigr) \bigl( \ket{0} - \ket{1} \bigr) \qquad s_0 = (-1)^{f(0)}, \quad s_1 = (-1)^{f(1)}</div>
 <p>If <code>f</code> is constant, <code>s0 = s1</code> and the first qubit is <code>±(|0&gt; + |1&gt;)/√2</code>; the last Hadamard turns that into <code>±|0&gt;</code> (§2.4 read backwards). If <code>f</code> is balanced, <code>s0 = −s1</code>, the first qubit is <code>±(|0&gt; − |1&gt;)/√2</code>, and the Hadamard turns it into <code>±|1&gt;</code>. One query decided a property of both values of <code>f</code>, because the query was made on a superposition of both inputs and the answer came back as a sign, which the final Hadamard turns into a bit by interference (§2.5).</p>
 <p>That is why the <em>state</em> is the more instructive output. A device hands you one bit and hides the mechanism. Q42 shows you the amplitudes, so you can see the second qubit's <code>+/-0.707107</code>, the <code>|0&gt; − |1&gt;</code> that carried the sign, and the first qubit holding the answer. For understanding <em>why</em> an algorithm works, as opposed to what it returns, that is worth more than a sample. §9.1 returns to this.</p>
 <h3 id="85-teleportation-without-measuring-in-the-middle"><a class="anchor" href="#85-teleportation-without-measuring-in-the-middle" aria-label="Link to this section">#</a>8.5 Teleportation, without measuring in the middle</h3>
@@ -756,9 +822,11 @@ def tele = bell ; alice ; bob</code></pre></div>
   bell             12         9   {omega: 5, swapsum: 3, v: 1}</code></pre></div>
 <p>A Toffoli is fourteen structural steps and <strong>one</strong> real gate. Every <code>ctrl</code> is <code>dist</code>-plumbing wrapped round a single operation, which is a direct consequence of the primitives being the semiring isomorphisms rather than a hand-picked set.</p>
 <p>Not every type is a qubit register. <code>a + b</code> has dimension <code>dim(a) + dim(b)</code>, which need not be a power of two: <code>1 + (1 + 1)</code> is a <em>qutrit</em>, a perfectly good three-dimensional space with no qubit realisation. Q42 itself does not care, because it evaluates in any finite dimension; a compiler would, and the condition it needs is not "is the dimension a power of two" but a recursive width:</p>
-<div class="code"><pre><code>width(1)      = 0
-width(a x b)  = width(a) + width(b)
-width(a + b)  = 1 + width(a),  provided width(a) = width(b)</code></pre></div>
+<div class="math">\begin{aligned}
+\operatorname{width}(1) &amp;= 0 \\
+\operatorname{width}(a \times b) &amp;= \operatorname{width}(a) + \operatorname{width}(b) \\
+\operatorname{width}(a + b) &amp;= 1 + \operatorname{width}(a), \quad \text{provided } \operatorname{width}(a) = \operatorname{width}(b)
+\end{aligned}</div>
 <p>a sum is a register exactly when both branches are the same width, and then the tag is one qubit and the branches share the rest. That correctly accepts <code>(1+1) + (1+1)</code> as two qubits and rejects <code>1 + (1+1)</code>. It is <code>q42.types.width</code>, and it returns <code>None</code> for the types that are not registers, among them <code>0</code>, a variable and a <code>mu</code>, the last because Q42 has no infinite-dimensional spaces.</p>
 <p>In practice it does not bite: <strong>every non-combinator definition in every Q42 library is register-shaped</strong>, across <code>gates.42</code>, <code>fib.42</code>, <code>deutsch.42</code>, <code>teleport.42</code>, <code>grover.42</code>, <code>gsum.42</code>, <code>qft3.42</code> and <code>classical.42</code>, with none rejected. Programs people actually write in this language are already circuits.</p>
 <p><strong>Measurement.</strong> <em>Terminal</em> measurement is part of the tooling today (§7.6): run the unitary, then sample the result. It is the Born rule and a random number, nothing more. It covers every algorithm whose last step is a single measurement: Deutsch (§8.4), Bernstein–Vazirani (which finds a hidden bit string with a single query), Grover, and the quantum subroutine of Shor.</p>
