@@ -154,8 +154,10 @@ Read it as: *the state called psi consists of the basis state 0 with weight
 numbers* (`C` is the complex numbers). `psi`, the Greek letter ψ, is only the
 customary name for "some state", the way `x` is for "some number"; nothing
 depends on it. The weights `c0` and `c1` are the **amplitudes**, and §2.2 says
-what they mean. When `c1` is 0 the state is just `|0>`, and when `c0` is 0 it is
-just `|1>`. When both are nonzero, the qubit is in both basis states at once,
+what they mean. When `c1` is 0 the state is `c0 |0>`: the basis state `|0>`
+times a single number. §2.2 shows that this number has magnitude 1, and §2.7
+that such a factor makes no physical difference, so the qubit is then simply in
+state `|0>`. The same holds for `c1 |1>` when `c0` is 0. When both are nonzero, the qubit is in both basis states at once,
 in proportions the amplitudes give: a *superposition*, which §2.4 takes up.
 
 As a computer scientist would store it, the state is the array `[c0, c1]`, a
