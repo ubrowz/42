@@ -213,23 +213,24 @@ state and summed. Applied to `|0>`, which is `[1, 0]`, the result is
 So **column `k` of the matrix is what the basis state `|k>` turns into**, and a
 gate is fully described by what it does to each basis state.
 
-An example with numbers, using a matrix chosen because its arithmetic comes out
-round, applied to the state `0.6|0> + 0.8|1>`:
+An example with numbers, using a matrix whose arithmetic still comes out exact,
+applied to the state `0.6|0> + 0.8|1>`:
 
 ```math
-\begin{bmatrix*}[r] 0.6 & 0.8 \\ 0.8 & -0.6 \end{bmatrix*}
+\begin{bmatrix*}[r] 0.28 & 0.96 \\ 0.96 & -0.28 \end{bmatrix*}
 \begin{bmatrix} 0.6 \\ 0.8 \end{bmatrix}
 =
-\begin{bmatrix} 0.6 \times 0.6 + 0.8 \times 0.8 \\ 0.8 \times 0.6 - 0.6 \times 0.8 \end{bmatrix}
+\begin{bmatrix} 0.28 \times 0.6 + 0.96 \times 0.8 \\ 0.96 \times 0.6 - 0.28 \times 0.8 \end{bmatrix}
 =
-\begin{bmatrix} 0.36 + 0.64 \\ 0.48 - 0.48 \end{bmatrix}
+\begin{bmatrix} 0.168 + 0.768 \\ 0.576 - 0.224 \end{bmatrix}
 =
-\begin{bmatrix} 1 \\ 0 \end{bmatrix}
+\begin{bmatrix} 0.936 \\ 0.352 \end{bmatrix}
 ```
 
-The result is `|0>` exactly: in the second row the two products cancel, a first
-glimpse of §2.5. Physicists write the result of applying gate `U` to state
-`|ψ>` as `U|ψ>`.
+The result is another state, `0.936|0> + 0.352|1>`, and it is again a unit
+vector: `0.936² + 0.352² = 0.876096 + 0.123904 = 1`. That is no accident, as
+the condition below shows. Physicists write the result of applying gate `U` to
+state `|ψ>` as `U|ψ>`.
 
 The simplest example is **NOT**, written `X` and in Q42 called `x`. It swaps the
 two amplitudes, so `|0>` becomes `|1>` and `|1>` becomes `|0>`:

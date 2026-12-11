@@ -240,16 +240,16 @@ function typesetMath() {
 \leftarrow \text{new amplitude of } \ket{1}
 \end{array}</div>
 <p>Each new amplitude is one row of the matrix, multiplied entry by entry with the state and summed. Applied to <code>|0&gt;</code>, which is <code>[1, 0]</code>, the result is <code>[u00, u10]</code>, the matrix's first column; applied to <code>|1&gt;</code> it is the second column. So <strong>column <code>k</code> of the matrix is what the basis state <code>|k&gt;</code> turns into</strong>, and a gate is fully described by what it does to each basis state.</p>
-<p>An example with numbers, using a matrix chosen because its arithmetic comes out round, applied to the state <code>0.6|0&gt; + 0.8|1&gt;</code>:</p>
-<div class="math">\begin{bmatrix*}[r] 0.6 &amp; 0.8 \\ 0.8 &amp; -0.6 \end{bmatrix*}
+<p>An example with numbers, using a matrix whose arithmetic still comes out exact, applied to the state <code>0.6|0&gt; + 0.8|1&gt;</code>:</p>
+<div class="math">\begin{bmatrix*}[r] 0.28 &amp; 0.96 \\ 0.96 &amp; -0.28 \end{bmatrix*}
 \begin{bmatrix} 0.6 \\ 0.8 \end{bmatrix}
 =
-\begin{bmatrix} 0.6 \times 0.6 + 0.8 \times 0.8 \\ 0.8 \times 0.6 - 0.6 \times 0.8 \end{bmatrix}
+\begin{bmatrix} 0.28 \times 0.6 + 0.96 \times 0.8 \\ 0.96 \times 0.6 - 0.28 \times 0.8 \end{bmatrix}
 =
-\begin{bmatrix} 0.36 + 0.64 \\ 0.48 - 0.48 \end{bmatrix}
+\begin{bmatrix} 0.168 + 0.768 \\ 0.576 - 0.224 \end{bmatrix}
 =
-\begin{bmatrix} 1 \\ 0 \end{bmatrix}</div>
-<p>The result is <code>|0&gt;</code> exactly: in the second row the two products cancel, a first glimpse of §2.5. Physicists write the result of applying gate <code>U</code> to state <code>|ψ&gt;</code> as <code>U|ψ&gt;</code>.</p>
+\begin{bmatrix} 0.936 \\ 0.352 \end{bmatrix}</div>
+<p>The result is another state, <code>0.936|0&gt; + 0.352|1&gt;</code>, and it is again a unit vector: <code>0.936² + 0.352² = 0.876096 + 0.123904 = 1</code>. That is no accident, as the condition below shows. Physicists write the result of applying gate <code>U</code> to state <code>|ψ&gt;</code> as <code>U|ψ&gt;</code>.</p>
 <p>The simplest example is <strong>NOT</strong>, written <code>X</code> and in Q42 called <code>x</code>. It swaps the two amplitudes, so <code>|0&gt;</code> becomes <code>|1&gt;</code> and <code>|1&gt;</code> becomes <code>|0&gt;</code>:</p>
 <div class="code"><pre><code>$ 42q matrix gates x
 x : qubit &lt;-&gt; qubit

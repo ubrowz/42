@@ -253,14 +253,19 @@ class TestQManualNumbers(unittest.TestCase):
         self.assertEqual(sorted(k for k, z in mid.items() if abs(complex(z)) > 1e-9), ["00", "10"])
 
     def test_section_2_3s_worked_multiplication(self):
-        """2.3 multiplies [[0.6, 0.8], [0.8, -0.6]] by [0.6, 0.8] and gets |0>."""
-        self.assertIn(r"0.6 \times 0.6 + 0.8 \times 0.8 \\ 0.8 \times 0.6 - 0.6 \times 0.8", self.text)
-        self.assertIn(r"\begin{bmatrix} 0.36 + 0.64 \\ 0.48 - 0.48 \end{bmatrix}"
-                      "\n=\n" r"\begin{bmatrix} 1 \\ 0 \end{bmatrix}", self.text)
-        m, s = [[0.6, 0.8], [0.8, -0.6]], [0.6, 0.8]
+        """2.3 multiplies [[0.28, 0.96], [0.96, -0.28]] by [0.6, 0.8]: [0.936, 0.352]."""
+        self.assertIn(r"0.28 \times 0.6 + 0.96 \times 0.8 \\ 0.96 \times 0.6 - 0.28 \times 0.8",
+                      self.text)
+        self.assertIn(r"\begin{bmatrix} 0.168 + 0.768 \\ 0.576 - 0.224 \end{bmatrix}"
+                      "\n=\n" r"\begin{bmatrix} 0.936 \\ 0.352 \end{bmatrix}", self.text)
+        self.assertIn("`0.936² + 0.352² = 0.876096 + 0.123904 = 1`", self.text)
+        m, s = [[0.28, 0.96], [0.96, -0.28]], [0.6, 0.8]
         out = [sum(m[r][k] * s[k] for k in range(2)) for r in range(2)]
-        self.assertAlmostEqual(out[0], 1.0)
-        self.assertAlmostEqual(out[1], 0.0)
+        self.assertAlmostEqual(out[0], 0.936)
+        self.assertAlmostEqual(out[1], 0.352)
+        self.assertAlmostEqual(out[0] ** 2 + out[1] ** 2, 1.0)
+        self.assertAlmostEqual(0.936 ** 2, 0.876096)
+        self.assertAlmostEqual(0.352 ** 2, 0.123904)
         # and it is a legitimate gate: unitary
         mtm = [[sum(m[k][r] * m[k][c] for k in range(2)) for c in range(2)] for r in range(2)]
         self.assertEqual([[round(x, 12) for x in row] for row in mtm], [[1, 0], [0, 1]])
